@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T60 VECTOR Rentals — the flat and the way to work: Transit redraws the route, 28 min → 18 min</title>
+<link rel="stylesheet" href="_shared/nocturne.css">
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* the whole rentals screen from ../, in Nocturne type; no grid on the app screen */
+  #stage{background:#DCE2E2}
+  #stage .vr{position:absolute;left:0;top:0;--font:var(--f-text)}
+  body.autoplay #stage :focus-visible{outline:none}
+  body.autoplay #li-cursor{transition:none}
+  #li-cursor svg{transform:scale(1.5);transform-origin:4px 3px}
+  #li-cursor.down svg{transform:scale(1.3)}
+  .li-ripple{display:none}
+  #stage .vr-nav-b.li-hover{background:rgba(255,255,255,.6);color:var(--ink)}
+  #stage .vr-btn.li-hover{filter:brightness(1.08)}
+</style>
+</head>
+<body>
+<div id="stage" data-title="T60 VECTOR Rentals" data-url="veraetogrex-portfolio.github.io/vector-rentals-commute">
+  <section class="vr" aria-label="VECTOR Rentals" data-assets="../assets/"></section>
+</div>
+<script src="_shared/stage.js"></script>
+<script src="../script.js"></script>
+<script>
+const app = document.querySelector('.vr').vr;
+const at = (sel, dx = 0, dy = 0) => { const r = Stage.rect(document.querySelector(sel)); return [r.cx + dx, r.cy + dy]; };
+const OUT_IN = [1478, 470], OUT_END = [-64, 236];   // the hand comes in from the right edge and leaves past the sidebar: frame 0 and the last 18 frames have no cursor
+// three screens on the VECTOR grid: View 8 rentals at frame 88, Birch House at 300, Transit at 406, Explore at 653; everything still from 732.
+// The UI answers on the click (the press lands 70 ms before it). Camera keys live in _reels/T60/reel.json.
+const F = f => f * 1000 / 60;
+Stage.init({
+  reset: () => app.reset(),
+  cursorStart: OUT_IN,
+  async demo(s) {
+    const t0 = performance.now() + (s.autoplay ? 35 : 0);   // the reel runner shoots frame 0 40 ms after the demo starts: count frames from frame 0
+    s.cursor.set(...OUT_IN);
+    await s.until(t0, F(40));
+    await s.move(at('.vr-viewall', 10, 4), F(88) - F(40) - 70, { arc: .08 });
+    await s.click(null, { hold: 70 });                    // frame 88: Results opens
+    await s.move(at('[data-mk="quay"]', 40, 90), 900, { arc: .06 });   // past the map while the list rises
+    await s.until(t0, F(170));
+    await s.move(at('[data-row="birch"] .vr-row-t', 30, 2), F(200) - F(170));   // frame 200: on the Birch House row — its price lights on the map
+    await s.move(at('[data-row="birch"] .vr-row-t', 70, 6), 900, { arc: 0 });
+    await s.until(t0, F(300) - 70);
+    await s.click(null, { hold: 70 });                    // frame 300: Birch House opens on Drive
+    await s.move(at('.vr-commute .vr-map', 0, 40), 700, { arc: .05 });
+    await s.until(t0, F(362));
+    await s.move(at('[data-modebtn="transit"]', -20, 6), F(406) - F(362) - 70);
+    await s.click(null, { hold: 70 });                    // frame 406: the metro line draws, 28 → 18 min
+    await s.move(at('[data-modebtn="transit"]', 110, 220), 700, { arc: .04 });   // to the empty right edge of the map: the route, both ends and the minutes stay readable
+    await s.until(t0, F(590));
+    await s.move(at('.vr-nav-b[data-nav="explore"]', -24, 2), F(653) - F(590) - 70);
+    await s.click(null, { hold: 70 });                    // frame 653: Explore closes the route preview
+    await s.move(OUT_END, F(712) - F(653) - 80, { arc: .06 });   // out of the window by frame 712, the camera is home by 714: frames 732–749 are frame 0
+    s.cursor.hide();
+    await s.until(t0, F(750));
+  },
+});
+</script>
+</body>
+</html>
