@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T75 VECTOR Rentals — 28 min by car, 18 by metro: Transit redraws the way to work, Museum, Save, Replay</title>
+<link rel="stylesheet" href="_shared/nocturne.css">
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* the whole rentals screen from ../, in Nocturne type; no grid on the app screen */
+  #stage{background:#07080C}
+  #stage .vr{position:absolute;left:0;top:0;--font:var(--f-text)}
+  body.autoplay #stage :focus-visible{outline:none}
+  body.autoplay #li-cursor{transition:none}
+  #li-cursor svg{transform:scale(1.5);transform-origin:4px 3px}
+  #li-cursor.down svg{transform:scale(1.3)}
+  .li-ripple{display:none}
+</style>
+</head>
+<body>
+<div id="stage" data-title="T75 VECTOR Rentals" data-url="veraetogrex-portfolio.github.io/vector-rentals-commute/transit">
+  <section class="vr" aria-label="VECTOR Rentals" data-assets="../assets/"></section>
+</div>
+<script src="_shared/stage.js"></script>
+<script src="../script.js"></script>
+<script>
+const app = document.querySelector('.vr').vr;
+const at = (sel, dx = 0, dy = 0) => { const r = Stage.rect(document.querySelector(sel)); return [r.cx + dx, r.cy + dy]; };
+const OUT_IN = [1478, 520], OUT_END = [1478, 300];   // the hand comes in from the right edge and leaves the same way: frame 0 and the tail have no cursor
+// the VECTOR grid of the brief: Transit at frame 88, Open route at 229, Museum at 300, Save Birch House at 406, Replay demo at 582; still from 599.
+// Between the clicks the hand reads what just changed. The press lands 70 ms before the frame. Camera keys live in _reels/T75/reel.json.
+const F = f => Math.round(f * 1000 / 60);
+Stage.init({
+  reset: () => app.reset(),
+  cursorStart: OUT_IN,
+  async demo(s) {
+    const t0 = performance.now() + (s.autoplay ? 35 : 0);   // the reel runner shoots frame 0 40 ms after the demo starts: count frames from frame 0
+    s.cursor.set(...OUT_IN);
+    await s.until(t0, F(40));
+    await s.move(at('[data-modebtn="transit"]', -18, 4), F(88) - F(40) - 70, { arc: .08 });
+    await s.click(null, { hold: 70 });                    // frame 88: the metro line draws across the river, 28 → 18 min
+    await s.move(at('.vr-commute .vr-res', 10, 30), F(140) - F(88) - 10, { arc: .04 });   // down to the minutes as 18 lands
+    await s.move(at('[data-legs="transit"] .vr-leg:nth-child(2)', 0, -60), F(195) - F(140), { arc: .05 });   // along the line to the metro leg
+    await s.move(at('.vr-open', -14, 2), F(229) - F(195) - 70, { arc: .06 });
+    await s.click(null, { hold: 70 });                    // frame 229: Route to work
+    await s.until(t0, F(244));
+    await s.move(at('.vr-rib .vr-stop:nth-child(3)', 40, 0), F(272) - F(244), { arc: .04 });   // reads Linden 8:34
+    await s.move(at('[data-pick="museum"]', 30, -6), F(300) - F(272) - 70, { arc: .03 });
+    await s.click(null, { hold: 70 });                    // frame 300: Museum lights on the atlas and opens Exit B and the last walk
+    await s.move(at('[data-pick="museum"]', 60, 36), F(338) - F(300), { arc: .03 });   // over the opened exit
+    await s.move(at('[data-save-go]', -40, 0), F(406) - F(338) - 70, { arc: .05 });
+    await s.click(null, { hold: 70 });                    // frame 406: Saved with Birch House on top
+    await s.until(t0, F(430));
+    await s.move(at('.vr-lead .vr-big', 0, 16), F(462) - F(430), { arc: .05 });            // the price
+    await s.move(at('.vr-lead .vr-big.is-pine', 10, 16), F(494) - F(462), { arc: .02 });   // the minutes beside it
+    await s.move(at('.vr-edge', 60, 6), F(526) - F(494), { arc: .03 });                    // why it leads: 7 min faster than Quay Rooms
+    await s.move(at('.vr-list .vr-row', 120, 0), F(548) - F(526), { arc: .03 });           // the next pick below
+    await s.move(at('[data-replay]', -10, 2), F(582) - F(548) - 70, { arc: .06 });
+    await s.click(null, { hold: 70 });                    // frame 582: Replay demo — Listing on Drive, nothing saved
+    await s.move(OUT_END, F(598) - F(582) - 10, { arc: .04 });   // out by frame 598, the camera is home: frames 599–616 are frame 0
+    s.cursor.hide();
+    await s.until(t0, F(617));
+  },
+});
+</script>
+</body>
+</html>

@@ -30,6 +30,15 @@ script.js    logic
 
 Download the repo and open `index.html`, or copy the three files into your project.
 
+## All VECTOR Rentals screens
+
+One app, one repo. Each folder is a working copy of the app with one of its flows: open it on its own or copy its three files.
+
+| Feature | Live demo | Code |
+|---|---|---|
+| Commute on daylight glass: Explore, eight rentals on a map, a listing whose Commute to Work card switches Drive and Transit | [vector-rentals-commute](https://veraetogrex-portfolio.github.io/vector-rentals-commute/) | [repo root](./) |
+| Commute, transit: a dark city map leads the listing — Drive to Transit redraws the route between the same two pins, 28 min becomes 18; a stop ribbon with Museum Exit B; Saved leads with the flat, its rent and minutes to work | [vector-rentals-commute/transit](https://veraetogrex-portfolio.github.io/vector-rentals-commute/transit/) | [`transit/`](transit/) |
+
 ## License
 
 MIT
